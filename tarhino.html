@@ -1,0 +1,513 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7136c9">
+<title>طرحینو</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5fb;color:#292333;font-family:Tahoma,Arial,sans-serif;padding-bottom:80px}
+header{background:linear-gradient(135deg,#51239b,#9051df);color:white;padding:18px 15px;border-radius:0 0 22px 22px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold}
+.small{font-size:12px;margin-top:6px}
+button{font-family:inherit;cursor:pointer}
+.admin-btn{background:#ffffff20;color:white;border:1px solid #ffffff80;border-radius:10px;padding:9px}
+.search{width:100%;padding:13px;border:0;border-radius:12px;margin-top:16px;font-family:inherit}
+.categories{display:flex;gap:8px;overflow-x:auto;padding:13px 10px;scrollbar-width:none}
+.categories button{white-space:nowrap;border:1px solid #e5d9f4;background:white;color:#6734a8;padding:9px 13px;border-radius:20px}
+.categories button.active{background:#7136c9;color:white}
+.page{padding:10px 12px;max-width:950px;margin:auto}
+.heading{font-size:17px;font-weight:bold;margin:12px 2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card,.panel{background:white;border-radius:15px;overflow:hidden;box-shadow:0 3px 13px #29134a10}
+.photo-wrap{position:relative;background:#eee;cursor:pointer}
+.photo{width:100%;aspect-ratio:1/1.12;object-fit:cover;display:block}
+.watermark{position:absolute;bottom:9px;right:9px;background:#44216b99;color:white;padding:5px 8px;border-radius:7px;font-size:11px}
+.card-body{padding:10px}
+.card-title{font-size:13px;font-weight:bold}
+.owner{font-size:11px;color:#8b8295;margin-top:6px;line-height:1.8}
+.price{font-size:13px;color:#7136c9;font-weight:bold;margin-top:8px}
+.stats{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;margin-top:10px}
+.stats button{border:0;background:#f3eef9;color:#665477;border-radius:8px;padding:6px;font-size:11px}
+.stats button.selected{background:#e5d5f8;color:#57249b}
+.panel{padding:14px;margin-bottom:14px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #e4ddec;border-radius:10px;margin:7px 0 13px;font-family:inherit;font-size:13px;background:white}
+textarea{min-height:85px;resize:vertical}
+.primary{width:100%;background:#7136c9;color:white;border:0;border-radius:11px;padding:13px;font-size:14px}
+.secondary,.success,.danger{border:0;border-radius:9px;padding:9px 12px}
+.secondary{background:#eee7f8;color:#6635a6}
+.success{background:#e5f7eb;color:#237a40}
+.danger{background:#ffe9ec;color:#bd2944}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.actions button{flex:1}
+.notice{background:#fff8e9;color:#87621c;padding:10px;border-radius:10px;font-size:12px;line-height:1.9;margin:10px 0}
+.empty{text-align:center;background:white;border-radius:15px;padding:30px 15px;color:#81778e;line-height:2;grid-column:1/-1}
+.admin-card{border:1px solid #eee7f5;border-radius:12px;padding:10px;margin:12px 0}
+.admin-card img{width:100%;max-height:260px;object-fit:contain;background:#f2eff5;border-radius:9px}
+.comment{background:#f8f5fb;border-radius:10px;padding:10px;margin:8px 0;font-size:13px;line-height:1.9;overflow-wrap:anywhere}
+.hidden-comment{border:1px dashed #b99bdc;background:#f2eafb}
+.comment small{color:#8b8194}
+.comment-tools{display:flex;gap:7px;margin-top:8px}
+.comment-tools button{font-size:11px}
+.detail-image{width:100%;max-height:420px;object-fit:contain;background:#eee;border-radius:12px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:10px 3px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -3px 15px #24133a12;z-index:5}
+.bottom button{border:0;background:transparent;color:#81758e;font-size:11px}
+.bottom button.active{color:#7136c9;font-weight:bold}
+.hidden{display:none!important}
+hr{border:0;border-top:1px solid #eee7f3;margin:15px 0}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div>
+      <div class="logo">🎨 طرحینو</div>
+      <div class="small">دنیای طرح‌ها و ایده‌های خلاقانه</div>
+    </div>
+    <button class="admin-btn" onclick="openAdmin()">مدیریت</button>
+  </div>
+  <input class="search" id="search" placeholder="جست‌وجوی طرح..." oninput="renderHome()">
+</header>
+
+<div class="categories" id="categories"></div>
+
+<main class="page">
+  <section id="home">
+    <div class="heading">طرح‌های تأییدشده</div>
+    <div class="grid" id="designGrid"></div>
+  </section>
+
+  <section id="upload" class="hidden">
+    <div class="heading">ارسال طرح جدید</div>
+    <div class="panel">
+      <label>نام فروشنده</label>
+      <input id="seller" placeholder="نام فروشنده">
+
+      <label>عنوان طرح</label>
+      <input id="title" placeholder="عنوان عکس یا طرح">
+
+      <label>دسته‌بندی</label>
+      <select id="categoryInput"></select>
+
+      <label>قیمت به تومان</label>
+      <input id="priceInput" type="number" min="0" placeholder="قیمت">
+
+      <label>توضیحات</label>
+      <textarea id="description" placeholder="توضیحات طرح..."></textarea>
+
+      <label>انتخاب عکس از گوشی</label>
+      <input id="photoInput" type="file" accept="image/*">
+
+      <div class="notice">عکس پس از ارسال برای بررسی مدیر می‌رود و فقط پس از تأیید نمایش داده می‌شود. حداکثر حجم عکس ۴ مگابایت است.</div>
+      <button class="primary" onclick="uploadDesign()">ارسال برای تأیید</button>
+    </div>
+  </section>
+
+  <section id="favorites" class="hidden">
+    <div class="heading">علاقه‌مندی‌ها</div>
+    <div class="grid" id="favoriteGrid"></div>
+  </section>
+
+  <section id="profile" class="hidden">
+    <div class="heading">حساب کاربری</div>
+    <div class="panel">
+      <p>به طرحینو خوش آمدی 🌷</p>
+      <button class="secondary" onclick="showMyUploads()">مشاهده طرح‌های من</button>
+      <div id="myUploads"></div>
+    </div>
+  </section>
+
+  <section id="detail" class="hidden">
+    <div id="detailContent"></div>
+  </section>
+
+  <section id="admin" class="hidden">
+    <div class="heading">پنل مدیریت</div>
+    <div class="notice">مدیر می‌تواند عکس‌ها را بررسی کند، تأیید یا رد کند، و حتی بعد از تأیید حذف کند. نظرهای پنهان‌شده نیز در این بخش قابل مشاهده و حذف هستند.</div>
+    <div id="adminContent"></div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button id="navHome" class="active" onclick="showPage('home')">⌂<br>خانه</button>
+  <button onclick="focusSearch()">⌕<br>جست‌وجو</button>
+  <button id="navUpload" onclick="showPage('upload')">＋<br>ارسال</button>
+  <button id="navFavorites" onclick="showFavorites()">♡<br>علاقه‌مندی</button>
+  <button id="navProfile" onclick="showPage('profile')">♙<br>حساب</button>
+</nav>
+
+<script>
+const categories=[
+"همه طرح‌ها","طبیعت و منظره","ورزشی","کوهنوردی","اتومبیل‌رانی",
+"شیرینی‌فروشی","آشپزی","لوازم آرایشی و بهداشتی","بنر تبلیغاتی",
+"اینستاگرام","استوری","ریلز","پست اینستاگرام","عکس پروفایل","مد و فشن"
+];
+
+const $=id=>document.getElementById(id);
+const read=(key,fallback)=>{
+  try{
+    const x=JSON.parse(localStorage.getItem(key));
+    return x===null?fallback:x;
+  }catch(e){return fallback}
+};
+
+/* نسخه تازه: عکس‌های نمونه قبلی در این نسخه بارگذاری نمی‌شوند */
+const STORAGE_KEY="tarhino_designs_v3";
+let designs=read(STORAGE_KEY,[]);
+let favorites=read("tarhino_favorites_v3",[]);
+let likes=read("tarhino_likes_v3",{});
+let dislikes=read("tarhino_dislikes_v3",{});
+let sellerAccess={};
+let currentCategory="همه طرح‌ها";
+let currentDetail=null;
+
+if(!Array.isArray(designs))designs=[];
+if(!Array.isArray(favorites))favorites=[];
+if(!likes||typeof likes!=="object")likes={};
+if(!dislikes||typeof dislikes!=="object")dislikes={};
+
+designs.forEach((d,i)=>{
+  if(!Array.isArray(d.comments))d.comments=[];
+  d.comments=d.comments.map((c,j)=>typeof c==="string"
+    ?{id:"old"+i+"-"+j,text:c,author:"کاربر",hidden:false}
+    :{id:c.id||"c"+i+"-"+j,text:String(c.text||""),author:c.author||"کاربر",hidden:!!c.hidden});
+  d.views=Number(d.views)||0;
+  d.likeCount=Number(d.likeCount)||0;
+  d.dislikeCount=Number(d.dislikeCount)||0;
+});
+
+function save(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(designs));
+  localStorage.setItem("tarhino_favorites_v3",JSON.stringify(favorites));
+  localStorage.setItem("tarhino_likes_v3",JSON.stringify(likes));
+  localStorage.setItem("tarhino_dislikes_v3",JSON.stringify(dislikes));
+}
+function esc(s){
+  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+function money(n){return Number(n||0).toLocaleString("fa-IR")+" تومان"}
+function statusText(s){return s==="approved"?"تأیید شده":s==="rejected"?"رد شده":"در انتظار تأیید"}
+
+function init(){
+  $("categories").innerHTML=categories.map(c=>
+    `<button class="${c===currentCategory?"active":""}" onclick="chooseCategory(${JSON.stringify(c)})">${c}</button>`
+  ).join("");
+  $("categoryInput").innerHTML=categories.slice(1).map(c=>`<option>${c}</option>`).join("");
+  renderHome();
+}
+
+function showPage(id){
+  ["home","upload","favorites","profile","detail","admin"].forEach(x=>$(x).classList.add("hidden"));
+  $(id).classList.remove("hidden");
+  document.querySelectorAll(".bottom button").forEach(b=>b.classList.remove("active"));
+  const nav={home:"navHome",upload:"navUpload",favorites:"navFavorites",profile:"navProfile"};
+  if(nav[id])$(nav[id]).classList.add("active");
+  if(id==="home")renderHome();
+  if(id==="favorites")renderFavorites();
+  if(id==="admin")renderAdmin();
+}
+function chooseCategory(c){
+  currentCategory=c;
+  init();
+  showPage("home");
+}
+function focusSearch(){showPage("home");$("search").focus()}
+
+function cardHTML(d){
+  const count=(d.comments||[]).filter(c=>!c.hidden).length;
+  return `<article class="card">
+    <div class="photo-wrap" onclick="openDetail('${d.id}')">
+      <img class="photo" src="${d.image}" alt="${esc(d.title)}">
+      <span class="watermark">طرحینو</span>
+    </div>
+    <div class="card-body">
+      <div class="card-title">${esc(d.title)}</div>
+      <div class="owner">${esc(d.owner)} · ${esc(d.category)}</div>
+      <div class="price">${money(d.price)}</div>
+      <div class="stats">
+        <button class="${likes[d.id]?"selected":""}" onclick="react('${d.id}','like')">👍 ${d.likeCount}</button>
+        <button class="${dislikes[d.id]?"selected":""}" onclick="react('${d.id}','dislike')">👎 ${d.dislikeCount}</button>
+        <button onclick="openDetail('${d.id}')">💬 ${count}</button>
+        <button onclick="toggleFavorite('${d.id}')">${favorites.includes(d.id)?"♥":"♡"}</button>
+      </div>
+      <div class="owner">👁 ${d.views.toLocaleString("fa-IR")} بازدید</div>
+    </div>
+  </article>`;
+}
+
+function renderHome(){
+  const q=$("search").value.trim().toLowerCase();
+  const list=designs.filter(d=>d.status==="approved"&&
+    (currentCategory==="همه طرح‌ها"||d.category===currentCategory)&&
+    (!q||[d.title,d.owner,d.category,d.description].some(x=>String(x||"").toLowerCase().includes(q)))
+  );
+  $("designGrid").innerHTML=list.length?list.map(cardHTML).join():
+    `<div class="empty">هنوز طرح تأییدشده‌ای وجود ندارد.<br>اولین عکس را از گوشی خودت ارسال کن 🌷</div>`;
+}
+
+function react(id,type){
+  const d=designs.find(x=>x.id===id);
+  if(!d)return;
+  const mine=type==="like"?likes:dislikes;
+  const other=type==="like"?dislikes:likes;
+  const field=type==="like"?"likeCount":"dislikeCount";
+  const otherField=type==="like"?"dislikeCount":"likeCount";
+  if(mine[id]){
+    mine[id]=false;
+    d[field]=Math.max(0,d[field]-1);
+  }else{
+    mine[id]=true;
+    d[field]++;
+    if(other[id]){
+      other[id]=false;
+      d[otherField]=Math.max(0,d[otherField]-1);
+    }
+  }
+  save();
+  if(currentDetail===id)renderDetail(id);
+  else if(!$("favorites").classList.contains("hidden"))renderFavorites();
+  else renderHome();
+}
+
+function toggleFavorite(id){
+  favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
+  save();
+  if(!$("favorites").classList.contains("hidden"))renderFavorites();
+  else renderHome();
+}
+function showFavorites(){showPage("favorites")}
+function renderFavorites(){
+  const list=designs.filter(d=>d.status==="approved"&&favorites.includes(d.id));
+  $("favoriteGrid").innerHTML=list.length?list.map(cardHTML).join():
+    `<div class="empty">هنوز طرحی ذخیره نکرده‌ای.</div>`;
+}
+
+function uploadDesign(){
+  const owner=$("seller").value.trim();
+  const title=$("title").value.trim();
+  const category=$("categoryInput").value;
+  const price=Number($("priceInput").value||0);
+  const description=$("description").value.trim();
+  const file=$("photoInput").files[0];
+
+  if(!owner||!title||!file){alert("نام فروشنده، عنوان و عکس را وارد کن.");return}
+  if(!file.type.startsWith("image/")){alert("لطفاً فایل عکس انتخاب کن.");return}
+  if(file.size>4*1024*1024){alert("حجم عکس باید کمتر از ۴ مگابایت باشد.");return}
+  if(price<0||price>10000000){alert("قیمت واردشده معتبر نیست.");return}
+
+  const reader=new FileReader();
+  reader.onload=()=>{
+    designs.unshift({
+      id:"d"+Date.now(),
+      owner,title,category,price,description,
+      image:reader.result,status:"pending",
+      views:0,likeCount:0,dislikeCount:0,comments:[],
+      createdAt:Date.now()
+    });
+    save();
+    $("seller").value="";
+    $("title").value="";
+    $("priceInput").value="";
+    $("description").value="";
+    $("photoInput").value="";
+    alert("عکس ارسال شد و منتظر تأیید مدیر است.");
+    showPage("profile");
+    showMyUploads();
+  };
+  reader.onerror=()=>alert("خواندن عکس ناموفق بود. دوباره امتحان کن.");
+  reader.readAsDataURL(file);
+}
+
+function showMyUploads(){
+  const name=prompt("نام فروشنده را دقیقاً وارد کن:");
+  if(name===null)return;
+  const list=designs.filter(d=>d.owner===name.trim());
+  $("myUploads").innerHTML=list.length?list.map(d=>`
+    <div class="admin-card">
+      <img src="${d.image}" alt="">
+      <b>${esc(d.title)}</b>
+      <p>وضعیت: ${statusText(d.status)}</p>
+      <button class="secondary" onclick="openDetail('${d.id}')">مشاهده طرح</button>
+    </div>`).join(""):"<p>طرحی با این نام پیدا نشد.</p>";
+}
+
+function openDetail(id){
+  const d=designs.find(x=>x.id===id&&x.status==="approved");
+  if(!d)return;
+  currentDetail=id;
+  d.views++;
+  save();
+  showPage("detail");
+  renderDetail(id);
+}
+
+function renderDetail(id){
+  const d=designs.find(x=>x.id===id);
+  if(!d)return;
+  const seller=!!sellerAccess[id];
+  const comments=d.comments||[];
+  const shown=comments.filter(c=>seller||!c.hidden);
+
+  $("detailContent").innerHTML=`
+    <div class="panel">
+      <button class="secondary" onclick="showPage('home')">← بازگشت</button>
+      <hr>
+      <img class="detail-image" src="${d.image}" alt="${esc(d.title)}">
+      <h3>${esc(d.title)}</h3>
+      <div class="owner">فروشنده: ${esc(d.owner)}</div>
+      <p>${esc(d.description)}</p>
+      <div class="price">${money(d.price)}</div>
+      <div class="owner">👁 ${d.views.toLocaleString("fa-IR")} بازدید</div>
+      <div class="stats">
+        <button onclick="react('${id}','like')">👍 ${d.likeCount} پسند</button>
+        <button onclick="react('${id}','dislike')">👎 ${d.dislikeCount} نپسند</button>
+        <button onclick="toggleFavorite('${id}')">${favorites.includes(id)?"♥ ذخیره‌شده":"♡ علاقه‌مندی"}</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>نظرها (${comments.filter(c=>!c.hidden).length})</h3>
+      <div class="notice">لطفاً با احترام نظر بدهید. توهین و مطالب نامناسب مجاز نیست.</div>
+      <button class="secondary" onclick="sellerLogin('${id}')">${seller?"خروج از حالت فروشنده":"من فروشنده این طرح هستم"}</button>
+      ${seller?'<div class="notice">حالت فروشنده فعال است. می‌توانی نظرها را پنهان یا آشکار کنی.</div>':""}
+      <div>
+        ${shown.length?shown.map(c=>`
+          <div class="comment ${c.hidden?"hidden-comment":""}">
+            <b>${esc(c.author)}</b>
+            <div>${esc(c.text)}</div>
+            ${c.hidden?"<small>این نظر برای دیگران پنهان است.</small>":""}
+            ${seller?`<div class="comment-tools"><button class="secondary" onclick="toggleComment('${id}','${c.id}')">${c.hidden?"آشکار کردن":"پنهان کردن نظر"}</button></div>`:""}
+          </div>`).join(""):"<p class='owner'>هنوز نظری ثبت نشده است.</p>"}
+      </div>
+      <hr>
+      <label>نام شما (اختیاری)</label>
+      <input id="commentAuthor" placeholder="نام">
+      <label>نظر شما</label>
+      <textarea id="commentText" placeholder="نظر خود را بنویس..."></textarea>
+      <button class="primary" onclick="addComment('${id}')">ثبت نظر</button>
+    </div>`;
+}
+
+function sellerLogin(id){
+  if(sellerAccess[id]){delete sellerAccess[id];renderDetail(id);return}
+  const d=designs.find(x=>x.id===id);
+  const name=prompt("نام فروشنده این طرح را دقیقاً وارد کن:");
+  if(name===null)return;
+  if(name.trim()===d.owner){sellerAccess[id]=true;renderDetail(id)}
+  else alert("نام واردشده با نام فروشنده مطابقت ندارد.");
+}
+
+function toggleComment(id,cid){
+  if(!sellerAccess[id]){alert("فقط فروشنده این طرح می‌تواند نظر را پنهان کند.");return}
+  const d=designs.find(x=>x.id===id);
+  const c=d.comments.find(x=>x.id===cid);
+  if(!c)return;
+  c.hidden=!c.hidden;
+  save();
+  renderDetail(id);
+}
+
+function addComment(id){
+  const d=designs.find(x=>x.id===id);
+  const text=$("commentText").value.trim();
+  const author=$("commentAuthor").value.trim()||"کاربر";
+  if(!text){alert("متن نظر را بنویس.");return}
+  if(text.length>500){alert("نظر نباید بیشتر از ۵۰۰ حرف باشد.");return}
+  d.comments.push({id:"c"+Date.now()+Math.random().toString(16).slice(2),text,author,hidden:false});
+  save();
+  renderDetail(id);
+}
+
+function openAdmin(){
+  if(!confirm("وارد پنل مدیریت می‌شوی؟"))return;
+  showPage("admin");
+}
+
+function renderAdmin(){
+  const pending=designs.filter(d=>d.status==="pending");
+  const others=designs.filter(d=>d.status!=="pending");
+  let html="<h3>طرح‌های منتظر تأیید</h3>";
+  html+=pending.length?pending.map(d=>`
+    <div class="admin-card">
+      <img src="${d.image}" alt="">
+      <h3>${esc(d.title)}</h3>
+      <p>فروشنده: ${esc(d.owner)}</p>
+      <p>دسته: ${esc(d.category)}</p>
+      <p>قیمت: ${money(d.price)}</p>
+      <p>${esc(d.description)}</p>
+      <div class="actions">
+        <button class="success" onclick="approve('${d.id}')">تأیید</button>
+        <button class="danger" onclick="reject('${d.id}')">رد</button>
+        <button class="danger" onclick="deleteDesign('${d.id}')">حذف</button>
+      </div>
+    </div>`).join(""):"<p>عکسی در انتظار تأیید نیست.</p>";
+
+  html+="<hr><h3>همه طرح‌ها و نظرها</h3>";
+  html+=others.length?others.map(d=>`
+    <div class="admin-card">
+      <img src="${d.image}" alt="">
+      <h3>${esc(d.title)}</h3>
+      <p>فروشنده: ${esc(d.owner)}</p>
+      <p>وضعیت: ${statusText(d.status)}</p>
+      <div class="actions">
+        ${d.status!=="approved"?`<button class="success" onclick="approve('${d.id}')">تأیید طرح</button>`:""}
+        <button class="danger" onclick="deleteDesign('${d.id}')">حذف طرح</button>
+      </div>
+      <h4>مدیریت نظرها</h4>
+      ${(d.comments||[]).length?d.comments.map(c=>`
+        <div class="comment ${c.hidden?"hidden-comment":""}">
+          <b>${esc(c.author)}</b>
+          <div>${esc(c.text)}</div>
+          ${c.hidden?"<small>پنهان‌شده توسط فروشنده</small>":""}
+          <div class="comment-tools">
+            <button class="danger" onclick="deleteComment('${d.id}','${c.id}')">حذف دائمی نظر</button>
+            ${c.hidden?`<button class="secondary" onclick="unhideComment('${d.id}','${c.id}')">نمایش دوباره</button>`:""}
+          </div>
+        </div>`).join(""):"<p>نظری ثبت نشده است.</p>"}
+    </div>`).join(""):"<p>هنوز طرحی وجود ندارد.</p>";
+
+  $("adminContent").innerHTML=html;
+}
+
+function approve(id){
+  const d=designs.find(x=>x.id===id);
+  if(!d)return;
+  d.status="approved";save();renderAdmin();renderHome();
+  alert("طرح تأیید شد.");
+}
+function reject(id){
+  const d=designs.find(x=>x.id===id);
+  if(!d)return;
+  d.status="rejected";save();renderAdmin();
+  alert("طرح رد شد.");
+}
+function deleteDesign(id){
+  if(!confirm("این طرح برای همیشه حذف شود؟"))return;
+  designs=designs.filter(d=>d.id!==id);
+  favorites=favorites.filter(x=>x!==id);
+  delete likes[id];delete dislikes[id];delete sellerAccess[id];
+  save();renderAdmin();renderHome();
+}
+function deleteComment(id,cid){
+  if(!confirm("این نظر برای همیشه حذف شود؟"))return;
+  const d=designs.find(x=>x.id===id);
+  if(!d)return;
+  d.comments=d.comments.filter(c=>c.id!==cid);
+  save();renderAdmin();
+}
+function unhideComment(id,cid){
+  const d=designs.find(x=>x.id===id);
+  const c=d?.comments.find(x=>x.id===cid);
+  if(!c)return;
+  c.hidden=false;save();renderAdmin();
+}
+
+save();
+init();
+</script>
+</body>
+</html>
